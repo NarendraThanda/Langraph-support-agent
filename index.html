@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LangGraph Support Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #2b2d30;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(0, 0, 0, 0.08) 0px,
+          rgba(0, 0, 0, 0.08) 2px,
+          transparent 2px,
+          transparent 4px
+        );
+    }
+
+    /* Brushed aluminum / dark anodized chassis */
+    .skeuo-chassis {
+      background: linear-gradient(180deg, #43474d 0%, #32353a 15%, #2a2d31 85%, #202226 100%);
+      border: 1px solid #181a1d;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.6),
+        0 25px 50px -12px rgba(0, 0, 0, 0.75),
+        0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Brushed silver faceplate */
+    .skeuo-plate {
+      background: linear-gradient(180deg, #e5e7eb 0%, #d1d5db 48%, #c4c9d0 100%);
+      border: 1px solid #9ca3af;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+        0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Recessed dark LCD / CRT screen */
+    .skeuo-screen {
+      font-family: 'JetBrains Mono', monospace;
+      background: radial-gradient(ellipse at top, #17251e 0%, #0d1612 70%, #070c0a 100%);
+      border: 2px solid #1a1c1e;
+      box-shadow:
+        inset 0 4px 14px rgba(0, 0, 0, 0.9),
+        inset 0 0 24px rgba(16, 185, 129, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Recessed input well */
+    .skeuo-input {
+      background: linear-gradient(180deg, #d8dce2 0%, #eef0f3 18%, #f8f9fa 100%);
+      border: 1px solid #8c939e;
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.22),
+        inset 0 1px 2px rgba(0, 0, 0, 0.18),
+        0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .skeuo-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.2),
+        0 0 0 3px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Physical tactile push button (primary blue) */
+    .skeuo-btn-primary {
+      background: linear-gradient(180deg, #4f8ef7 0%, #2563eb 50%, #1d4ed8 100%);
+      border: 1px solid #1e3a8a;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+        0 4px 0 #172554,
+        0 6px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .skeuo-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #609afa 0%, #3b82f6 50%, #2563eb 100%);
+    }
+
+    .skeuo-btn-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.35),
+        0 1px 0 #172554,
+        0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .skeuo-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Tactile silver preset switch */
+    .skeuo-btn-silver {
+      background: linear-gradient(180deg, #f9fafb 0%, #e5e7eb 50%, #d1d5db 100%);
+      border: 1px solid #9ca3af;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 0 #6b7280,
+        0 3px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .skeuo-btn-silver:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 50%, #e5e7eb 100%);
+    }
+
+    .skeuo-btn-silver:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.2),
+        0 0 0 #6b7280;
+    }
+
+    /* Corner screw head */
+    .screw {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #d1d5db 0%, #6b7280 65%, #374151 100%);
+      border: 1px solid #1f2937;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 1px 2px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 2px;
+      background: #1f2937;
+      transform: translateY(-50%) rotate(-32deg);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* LED indicator */
+    .led-green {
+      background: radial-gradient(circle at 35% 35%, #a7f3d0 0%, #10b981 55%, #065f46 100%);
+      box-shadow: 0 0 8px #10b981, inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .led-amber {
+      background: radial-gradient(circle at 35% 35%, #fde68a 0%, #f59e0b 55%, #92400e 100%);
+      box-shadow: 0 0 10px #f59e0b, inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .led-off {
+      background: radial-gradient(circle at 35% 35%, #6b7280 0%, #374151 60%, #1f2937 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Embossed label */
+    .embossed-text {
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Main Hardware Console -->
+  <main class="skeuo-chassis w-full max-w-3xl rounded-2xl p-5 sm:p-7 relative">
+    <!-- Corner Screws -->
+    <div class="screw absolute top-3 left-3"></div>
+    <div class="screw absolute top-3 right-3"></div>
+    <div class="screw absolute bottom-3 left-3"></div>
+    <div class="screw absolute bottom-3 right-3"></div>
+
+    <!-- Top Bezel Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5 px-2">
+      <div class="flex items-center gap-3">
+        <div id="status-led" class="w-3.5 h-3.5 rounded-full led-green border border-black/60"></div>
+        <div>
+          <h1 class="text-gray-100 font-bold tracking-wide text-lg sm:text-xl drop-shadow">
+            LANGGRAPH SUPPORT UNIT
+          </h1>
+          <p class="text-xs text-gray-400 tracking-widest uppercase">
+            Groq Neural Router &bull; Model v1.0
+          </p>
+        </div>
+      </div>
+
+      <!-- Category Indicator Bank -->
+      <div class="flex items-center gap-2 bg-black/35 px-3 py-1.5 rounded-lg border border-black/60 shadow-inner">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mr-1">Route:</span>
+        <span id="ind-technical" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-gray-800 text-gray-500 border border-black/50 transition-all">
+          Tech
+        </span>
+        <span id="ind-billing" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-gray-800 text-gray-500 border border-black/50 transition-all">
+          Billing
+        </span>
+        <span id="ind-general" class="px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-gray-800 text-gray-500 border border-black/50 transition-all">
+          General
+        </span>
+      </div>
+    </header>
+
+    <!-- Recessed LCD Output Display -->
+    <section class="skeuo-screen rounded-xl p-4 sm:p-5 mb-5 min-h-[240px] max-h-[380px] overflow-y-auto flex flex-col justify-between">
+      <div id="output-log" class="space-y-4 text-sm leading-relaxed text-emerald-300/90">
+        <div class="text-emerald-500/80 text-xs border-b border-emerald-900/60 pb-2">
+          [SYSTEM READY] Awaiting customer support query...
+        </div>
+      </div>
+    </section>
+
+    <!-- Brushed Silver Control Faceplate -->
+    <section class="skeuo-plate rounded-xl p-4 sm:p-5">
+      <!-- Quick Preset Switches -->
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-600 embossed-text mr-1">
+          Presets:
+        </span>
+        <button type="button" data-query="I forgot my password and cannot log in to my account."
+          class="preset-btn skeuo-btn-silver px-2.5 py-1 rounded-md text-xs font-semibold text-gray-700">
+          Login Issue
+        </button>
+        <button type="button" data-query="I was charged twice on my last subscription invoice. How do I get a refund?"
+          class="preset-btn skeuo-btn-silver px-2.5 py-1 rounded-md text-xs font-semibold text-gray-700">
+          Double Charge
+        </button>
+        <button type="button" data-query="What are your customer support hours?"
+          class="preset-btn skeuo-btn-silver px-2.5 py-1 rounded-md text-xs font-semibold text-gray-700">
+          Support Hours
+        </button>
+      </div>
+
+      <!-- Input Form -->
+      <form id="chat-form" class="flex flex-col sm:flex-row gap-3">
+        <textarea
+          id="query-input"
+          rows="2"
+          placeholder="Enter customer support query..."
+          class="skeuo-input flex-1 rounded-lg px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-500 resize-none"
+          required
+        ></textarea>
+
+        <button
+          id="submit-btn"
+          type="submit"
+          class="skeuo-btn-primary rounded-lg px-6 py-3 text-sm font-bold text-white tracking-wide uppercase flex items-center justify-center gap-2 sm:w-40"
+        >
+          <span id="btn-label">Transmit</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('query-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnLabel = document.getElementById('btn-label');
+    const outputLog = document.getElementById('output-log');
+    const statusLed = document.getElementById('status-led');
+
+    const indicators = {
+      technical: document.getElementById('ind-technical'),
+      billing: document.getElementById('ind-billing'),
+      general: document.getElementById('ind-general'),
+    };
+
+    function setActiveCategory(category) {
+      Object.entries(indicators).forEach(([key, el]) => {
+        if (key === category) {
+          el.className = 'px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all';
+        } else {
+          el.className = 'px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-gray-800 text-gray-500 border border-black/50 transition-all';
+        }
+      });
+    }
+
+    function setBusy(isBusy) {
+      submitBtn.disabled = isBusy;
+      btnLabel.textContent = isBusy ? 'Routing...' : 'Transmit';
+      statusLed.className = isBusy
+        ? 'w-3.5 h-3.5 rounded-full led-amber border border-black/60 animate-pulse'
+        : 'w-3.5 h-3.5 rounded-full led-green border border-black/60';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function appendEntry(query, category, response, isError = false) {
+      const entry = document.createElement('div');
+      entry.className = 'border-t border-emerald-900/50 pt-3 space-y-2';
+
+      if (isError) {
+        entry.innerHTML = `
+          <div class="text-xs text-emerald-500/70">&gt; QUERY: ${escapeHtml(query)}</div>
+          <div class="text-rose-400 text-xs">[ERROR] ${escapeHtml(response)}</div>
+        `;
+      } else {
+        entry.innerHTML = `
+          <div class="text-xs text-emerald-400/75">&gt; QUERY: ${escapeHtml(query)}</div>
+          <div class="inline-block text-[11px] px-2 py-0.5 rounded bg-emerald-900/60 border border-emerald-500/40 text-emerald-200 uppercase tracking-wider">
+            ROUTE: ${escapeHtml(category)}
+          </div>
+          <div class="text-emerald-100 whitespace-pre-wrap text-sm">${escapeHtml(response)}</div>
+        `;
+      }
+
+      outputLog.appendChild(entry);
+      outputLog.parentElement.scrollTop = outputLog.parentElement.scrollHeight;
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.query;
+        input.focus();
+      });
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = input.value.trim();
+      if (!query) return;
+
+      setBusy(true);
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          appendEntry(query, 'error', data.detail || 'Request failed', true);
+        } else {
+          setActiveCategory(data.category);
+          appendEntry(data.query, data.category, data.response);
+          input.value = '';
+        }
+      } catch (err) {
+        appendEntry(query, 'error', err.message || 'Network error', true);
+      } finally {
+        setBusy(false);
+      }
+    });
+  </script>
+</body>
+</html>
