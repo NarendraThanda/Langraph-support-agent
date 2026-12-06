@@ -364,6 +364,17 @@
         setBusy(false);
       }
     });
+
+    // Verify backend API health on startup
+    (async function checkHealth() {
+      try {
+        const res = await fetch('/health');
+        if (!res.ok) throw new Error('Health check failed');
+      } catch {
+        statusLed.className = 'w-3.5 h-3.5 rounded-full led-off border border-black/60';
+        appendEntry('SYSTEM', 'error', 'Backend API is unreachable at /health', true);
+      }
+    })();
   </script>
 </body>
 </html>
